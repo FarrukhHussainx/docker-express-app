@@ -1,0 +1,54 @@
+# version: '3.8'
+
+services:
+  mongo:
+    image: mongo
+    # container_name: mongo
+    # restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+     
+  mongo-express:
+    image: mongo-express
+    # container_name: mongo-express
+    # restart: unless-stopped
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: admin
+      ME_CONFIG_MONGODB_URL: mongodb://admin:admin@mongo:27017/
+
+    ports:
+      - '8081:8081'
+    depends_on:
+      - mongo
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URL=mongodb://admin:admin@mongo:27017/apacollege?authSource=admin
+    volumes:
+      - .:/usr/src/app
+
+volumes:
+  mongo-data:
+
+    # docker compose -f mongodb.yaml down
+    # docker compose -f mongodb.yaml up -d
+
+    #  To save from these manual commands again and again, you can use the above docker-compose file.
+    #   farrukhhussain@Farrukhs-MacBook-Pro ~ % docker run -d \
+    #   -p27017:27017 \
+    #   --name mongo \
+    #   --network mongo-network \
+    #   -e MONGO_INITDB_ROOT_USERNAME=admin \
+    #   -e MONGO_INITDB_ROOT_PASSWORD=admin \
+    #   mongodb 
